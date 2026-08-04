@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jadwal Sarana &amp; Prasarana Olahraga Kanjuruhan</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="site-gate" id="siteGate">
+  <div class="site-gate-card">
+    <div class="lanes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="site-gate-body">
+      <div class="brand-badge" style="margin:0 auto 14px;">SP</div>
+      <h2>Portal Masuk</h2>
+      <p>Masukkan username dan password untuk melihat isi situs.</p>
+      <form id="gateForm">
+        <div class="field" style="text-align:left;">
+          <label>Username</label>
+          <input type="text" id="gateUsername" autocomplete="off" required>
+        </div>
+        <div class="field" style="text-align:left;margin-bottom:0;">
+          <label>Password</label>
+          <input type="password" id="gatePassword" autocomplete="off" required>
+        </div>
+        <button type="submit" class="btn btn-accent btn-block" style="margin-top:16px;">Masuk</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div id="siteContent" class="hidden">
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-badge">SP</div>
+      <div class="brand-text">
+        <h1>Jadwal Sarpras Olahraga</h1>
+        <p>Kompleks Olahraga Kanjuruhan</p>
+      </div>
+    </div>
+    <div class="admin-controls">
+      <span class="status-pill" id="statusPill">Memuat…</span>
+      <span class="admin-pill" id="adminPill">● Mode Admin Aktif</span>
+      <button class="btn btn-ghost btn-sm" id="btnDataMenu" type="button">Data ▾</button>
+      <button class="btn btn-accent" id="btnAdminToggle" type="button">Masuk Admin</button>
+    </div>
+  </div>
+  <div class="lanes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+</div>
+
+<div class="hero">
+  <div class="hero-title-row">
+    <div class="month-nav">
+      <button id="btnPrevMonth" type="button" aria-label="Bulan sebelumnya">‹</button>
+      <button id="btnNextMonth" type="button" aria-label="Bulan berikutnya">›</button>
+    </div>
+    <h2 class="month-title" id="monthTitle">—</h2>
+  </div>
+  <div class="stats-row">
+    <div class="stat-chip"><b id="statTotal">0</b><span>Jadwal bulan ini</span></div>
+    <div class="stat-chip"><b id="statConfirmed">0</b><span>Terkonfirmasi</span></div>
+    <div class="stat-chip"><b id="statFacility">0</b><span>Fasilitas dipakai</span></div>
+  </div>
+</div>
+
+<div class="layout">
+  <div class="panel">
+    <div class="panel-head">
+      <h3 id="calendarPanelTitle">Kalender Pemakaian</h3>
+      <button class="btn btn-outline btn-sm" id="btnToday" type="button">Hari Ini</button>
+    </div>
+    <div class="weekday-row">
+      <div>Sen</div><div>Sel</div><div>Rab</div><div>Kam</div><div>Jum</div><div>Sab</div><div>Min</div>
+    </div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:18px;">
+    <div class="panel">
+      <div class="panel-head"><h3>Filter Fasilitas</h3></div>
+      <div class="panel-body" id="legendList"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Agenda Terdekat</h3></div>
+      <div class="panel-body" id="agendaList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="recap-wrap">
+  <div class="panel">
+    <div class="panel-head">
+      <h3 id="recapTitle">Rekap Kegiatan Bulanan</h3>
+    </div>
+    <div class="panel-body">
+      <div class="recap-filter-row" id="recapFacilityButtons"></div>
+      <div class="recap-summary" id="recapSummary"></div>
+      <div class="recap-table-scroll">
+        <table class="recap-table">
+          <thead>
+            <tr><th>Tanggal</th><th>Kegiatan</th><th>Fasilitas</th><th>Jam</th><th>PIC</th><th>Status</th></tr>
+          </thead>
+          <tbody id="recapTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p id="footerNote">Memuat status penyimpanan data…</p>
+</footer>
+
+<!-- ===================== MODAL: Day Detail ===================== -->
+<div class="modal-backdrop" id="dayModalBackdrop">
+  <div class="modal">
+    <div class="lanes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="modal-header">
+      <h2 id="dayModalTitle">Tanggal</h2>
+      <button class="modal-close" id="dayModalClose" type="button" aria-label="Tutup">✕</button>
+    </div>
+    <div class="modal-body" id="dayModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-accent hidden" id="btnAddFromDay" type="button">+ Tambah Jadwal</button>
+      <button class="btn btn-outline" id="btnCloseDayModal" type="button">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: Form Tambah/Edit ===================== -->
+<div class="modal-backdrop" id="formModalBackdrop">
+  <div class="modal">
+    <div class="lanes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="modal-header">
+      <h2 id="formModalTitle">Tambah Jadwal</h2>
+      <button class="modal-close" id="formModalClose" type="button" aria-label="Tutup">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="bookingForm">
+        <div class="field">
+          <label>Nama Kegiatan</label>
+          <input type="text" id="fName" placeholder="Contoh: Latihan Rutin Arema FC" required>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Tanggal</label>
+            <input type="date" id="fDate" required>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="fStatus">
+              <option value="confirmed">Terkonfirmasi</option>
+              <option value="tentative">Tentatif</option>
+              <option value="cancelled">Dibatalkan</option>
+            </select>
+          </div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Jam Mulai</label>
+            <input type="time" id="fStart" required>
+          </div>
+          <div class="field">
+            <label>Jam Selesai</label>
+            <input type="time" id="fEnd" required>
+          </div>
+        </div>
+        <div class="field">
+          <label>Fasilitas (boleh pilih lebih dari satu)</label>
+          <div class="checkbox-grid" id="facilityCheckboxes"></div>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label>Penanggung Jawab</label>
+            <input type="text" id="fPic" placeholder="Nama PIC" required>
+          </div>
+          <div class="field">
+            <label>Kontak (opsional)</label>
+            <input type="tel" id="fPhone" placeholder="08xx-xxxx-xxxx">
+          </div>
+        </div>
+        <div class="field">
+          <label>Catatan (opsional)</label>
+          <textarea id="fNotes" placeholder="Keterangan tambahan..."></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger hidden" id="btnDeleteBooking" type="button">Hapus</button>
+      <button class="btn btn-outline" id="btnCancelForm" type="button">Batal</button>
+      <button class="btn btn-accent" id="btnSaveForm" type="button">Simpan Jadwal</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: Admin Login ===================== -->
+<div class="modal-backdrop" id="loginModalBackdrop">
+  <div class="modal" style="max-width:380px;">
+    <div class="lanes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="modal-header">
+      <h2>Masuk sebagai Admin</h2>
+      <button class="modal-close" id="loginModalClose" type="button" aria-label="Tutup">✕</button>
+    </div>
+    <div class="modal-body">
+      <form class="login-form" id="loginForm">
+        <div class="field" style="margin-bottom:0;">
+          <label>Kata Sandi Admin</label>
+          <input type="password" id="fPassword" placeholder="Masukkan kata sandi" autocomplete="off">
+        </div>
+        <p class="helper-text">Hubungi pengelola sistem apabila lupa kata sandi admin.</p>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="btnCancelLogin" type="button">Batal</button>
+      <button class="btn btn-accent" id="btnDoLogin" type="button">Masuk</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: Data (export/import/reset) ===================== -->
+<div class="modal-backdrop" id="dataModalBackdrop">
+  <div class="modal" style="max-width:420px;">
+    <div class="lanes"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="modal-header">
+      <h2>Kelola Data</h2>
+      <button class="modal-close" id="dataModalClose" type="button" aria-label="Tutup">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+      <div>
+        <button class="btn btn-outline btn-block" id="btnExport" type="button">⬇ Ekspor Data (JSON)</button>
+        <p class="helper-text">Unduh seluruh jadwal sebagai file cadangan.</p>
+      </div>
+      <div>
+        <button class="btn btn-outline btn-block" id="btnImportTrigger" type="button">⬆ Impor Data (JSON)</button>
+        <input type="file" id="fileImport" accept="application/json" class="hidden">
+        <p class="helper-text">Mengganti seluruh data jadwal saat ini dengan isi file.</p>
+      </div>
+      <div id="resetSection" class="hidden">
+        <button class="btn btn-danger btn-block" id="btnReset" type="button">↺ Reset ke Data Contoh</button>
+        <p class="helper-text">Hanya tersedia dalam mode admin. Mengembalikan data ke contoh awal.</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="btnCloseData" type="button">Tutup</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div id="toastWrap"></div>
+
+<!-- Konfigurasi Firebase (isi sendiri agar data tersimpan online & dibagikan ke semua pengguna) -->
+<script src="firebase-config.js"></script>
+<!-- Firebase SDK (compat, tanpa perlu proses build) — hanya dimuat bila dibutuhkan oleh app.js -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
