@@ -657,6 +657,49 @@
       if(!proceed) return;
     }
 
+    /* === PERINGATAN KEGIATAN BERSAMAAN DENGAN STADION UTAMA KANJURUHAN === */
+    var isBookingStadionUtama = facilities.indexOf("stadion-utama") > -1;
+
+    // Cari kegiatan aktif lain di tanggal yang sama yang menggunakan Stadion Utama
+    var existingStadionUtama = state.bookings.filter(function(b){
+      return b.id !== state.editingId && b.date === date && b.status !== "cancelled" && b.facilities.indexOf("stadion-utama") > -1;
+    });
+
+    // Cari kegiatan aktif lain di tanggal yang sama di fasilitas apapun
+    var otherBookingsSameDay = state.bookings.filter(function(b){
+      return b.id !== state.editingId && b.date === date && b.status !== "cancelled";
+    });
+
+    if(existingStadionUtama.length > 0){
+      // Kondisi 1: Jadwal yang ditambah/diedit berada di hari yang sama dengan kegiatan Stadion Utama yang sudah terdaftar
+      var daftarAcaraStadion = existingStadionUtama.map(function(b){
+        return "• " + b.name + " (" + b.startTime + " - " + b.endTime + ")";
+      }).join("\n");
+
+      var pesanPeringatan = "⚠️ PERINGATAN JADWAL BERSAMAAN!\n\n" +
+        "Pada tanggal ini terdapat kegiatan di STADION UTAMA KANJURUHAN:\n" +
+        daftarAcaraStadion + "\n\n" +
+        "Anjuran: Harap periksa kembali jadwal untuk mengantisipasi kepadatan area, parkir, dan koordinasi keamanan.\n\n" +
+        "Apakah Anda yakin ingin TETAP MENAMBAHKAN kegiatan ini di hari yang sama?";
+
+      if(!confirm(pesanPeringatan)) return;
+
+    } else if(isBookingStadionUtama && otherBookingsSameDay.length > 0){
+      // Kondisi 2: Jadwal yang akan disimpan memakai Stadion Utama, sementara sudah ada kegiatan lain di fasilitas lain pada hari itu
+      var daftarAcaraLain = otherBookingsSameDay.map(function(b){
+        return "• " + b.name + " [" + facilityLabels(b.facilities) + "] (" + b.startTime + " - " + b.endTime + ")";
+      }).join("\n");
+
+      var pesanPeringatan2 = "⚠️ PERINGATAN JADWAL BERSAMAAN!\n\n" +
+        "Anda akan menambahkan kegiatan di STADION UTAMA KANJURUHAN pada tanggal yang sudah memiliki kegiatan lain:\n" +
+        daftarAcaraLain + "\n\n" +
+        "Anjuran: Harap periksa kembali jadwal dan alur penggunaan area sarpras secara menyeluruh.\n\n" +
+        "Apakah Anda yakin ingin TETAP MENYIMPAN kegiatan ini?";
+
+      if(!confirm(pesanPeringatan2)) return;
+    }
+    /* =================================================================== */
+
     var bookingObj, promise;
     if(state.editingId){
       bookingObj = { id: state.editingId, name:name, date:date, startTime:start, endTime:end, status:status, facilities:facilities, pic:pic, phone:phone, notes:notes };
